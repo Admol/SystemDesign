@@ -49,7 +49,7 @@
 - [第6章 广告点击事件聚合](<Volume2/CHAPTER 06：Ad Click Event Aggregation.md>)
 - [第7章 酒店预订系统](<Volume2/CHAPTER 07：Hotel Reservation System.md>)
 - [第8章 分布式邮件服务](<Volume2/CHAPTER 08：Distributed Email Service.md>)
-- [ ] 第9章 类 S3 对象存储
+- [第9章 类 S3 对象存储](<Volume2/CHAPTER 09：S3-like Object Storage.md>)
 - [第10章：实时游戏排行榜](<Volume2/CHAPTER 10：Real-time Gaming Leaderboard.md>)
 - [ ] 第11章 支付系统
 - [ ] 第12章 数字钱包
