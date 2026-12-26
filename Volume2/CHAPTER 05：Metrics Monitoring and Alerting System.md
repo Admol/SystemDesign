@@ -6,7 +6,7 @@
 
 图 1 显示了市场上一些最流行的指标监控与告警服务。在本章中，我们将设计一个类似的服务，可供大型公司内部使用。
 
-![Figure5.1.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.1.png)
+![图 1 流行的指标监控与告警服务](../images/v2/chapter05/Figure5.1.png)
 
 图 1 流行的指标监控与告警服务
 
@@ -43,7 +43,7 @@
 ### 高层需求与假设
 现在你已经完成了从面试官那里收集需求，并有了明确的设计范围。需求如下：
 
-*   被监控的基础设施是超大规模的。
+*   被监控的基础设施是大规模的。
     *   1 亿日活跃用户
     *   假设我们有 1,000 个服务器池，每个池 100 台机器，每台机器 100 个指标 => ~1000 万个指标
     *   1 年数据保留期
@@ -73,14 +73,8 @@
 ### 基础知识
 一个指标监控与告警系统通常包含五个组件，如图 2 所示。
 
+![图 2 系统的五个组件](../images/v2/chapter05/Figure5.2.png)
 
-1. 数据采集 (Data collection)
-2. 数据传输 (Data transmission)
-3. 数据存储 (Data storage)
-4. 告警 (Alerting)
-5. 可视化 (Visualization)
-
-![Figure5.2.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.2.png)
 图 2 系统的五个组件
 
 1. 数据采集：从不同来源收集指标数据。
@@ -96,7 +90,7 @@
 
 例子 1：20:00 时生产服务器实例 i631 的 CPU 负载是多少？
 
-![Figure5.3.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.3.png)
+![图 3 CPU 负载](../images/v2/chapter05/Figure5.3.png)
 
 图 3 CPU 负载
 
@@ -129,14 +123,14 @@ CPU.load host=webserver01,region=us-west 1613707265 83
 | 名称 | 类型 |
 | :--- | :--- |
 | 指标名称 (A metric name) | String |
-| 一组标签 (A set of tags/labels) | <key:value> 键值对列表 |
-| 一组值及其时间戳 (An array of values and their timestamps) | <value, timestamp> 对数组 |
+| 一组标签 (A set of tags/labels) | `<key:value>` 键值对列表 |
+| 一组值及其时间戳 (An array of values and their timestamps) | `<value, timestamp>` 对数组 |
 
 表 2 时间序列
 
 ### 数据访问模式
 
-![Figure5.4.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.4.png)
+![图 4 数据访问模式](../images/v2/chapter05/Figure5.4.png)
 
 图 4 数据访问模式
 
@@ -157,9 +151,9 @@ CPU.load host=webserver01,region=us-west 1613707265 83
 
 目前有许多针对时间序列数据进行优化的存储系统。这种优化使我们能够使用远少于通用数据库的服务器来处理相同规模的数据。其中许多数据库还拥有专门为分析时间序列数据而设计的自定义查询接口，这些接口比 SQL 易用得多。有些甚至提供了管理数据保留和数据聚合的功能。以下是时间序列数据库的一些示例。
 
-OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和 HBase，运行 Hadoop/HBase 集群会增加复杂性。Twitter 使用的是 MetricsDB [12]，亚马逊（Amazon）提供 Timestream 时间序列数据库 [13]。根据 DB-engines [14] 的数据，最流行的两个时间序列数据库是 InfluxDB [15] 和 Prometheus，它们旨在存储大量时间序列数据并快速执行实时分析。两者都主要依赖内存缓存和磁盘存储。而且它们在耐久性和性能方面都表现得相当出色。如图 5 所示，一个拥有 8 核和 32GB RAM 的 InfluxDB 每秒可以处理超过 250,000 次写入。
+OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和 HBase，运行 Hadoop/HBase 集群会增加复杂性。Twitter 使用的是 MetricsDB [12]，亚马逊（Amazon）提供 Timestream 时间序列数据库 [13]。根据 DB-engines [14] 的数据，最流行的两个时间序列数据库是 InfluxDB [15] 和 Prometheus，它们旨在存储大量时间序列数据并快速执行实时分析。两者都主要依赖内存缓存和磁盘存储。而且它们在持久性和性能方面都表现得相当出色。如图 5 所示，一个拥有 8 核和 32GB RAM 的 InfluxDB 每秒可以处理超过 250,000 次写入。
 
-![Figure5.5.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.5.png)
+![图 5 InfluxDB 基准测试](../images/v2/chapter05/Figure5.5.png)
 
 图 5 InfluxDB 基准测试
 
@@ -167,10 +161,10 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 
 一个强大的时间序列数据库的另一个特点是能够根据标签（在某些数据库中也称为 tags）对大量时间序列数据进行高效的聚合和分析。例如，InfluxDB 为标签构建索引以方便通过标签快速查找时间序列 [15]。它提供了关于如何使用标签的清晰最佳实践指南，且不会使数据库过载。关键是要确保每个标签都是低基数（low cardinality）的（即拥有一组较小的可能值）。这一特性对于可视化至关重要，而使用通用数据库来实现这一点将需要大量的工作。
 
-## 高层设计
+### 高层设计
 高层设计图如图 6 所示。
 
-![Figure5.6.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.6.png)
+![图 6 高层设计](../images/v2/chapter05/Figure5.6.png)
 
 图 6 高层设计
 
@@ -181,7 +175,7 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 *   告警系统（Alerting system）。这会向各种告警接收端发送告警通知。
 *   可视化系统（Visualization system）。这以各种图形/图表的形式展示指标。
 
-## 第 3 步 - 深度探究
+## 第 3 步 - 深入设计
 在系统设计面试中，候选人通常需要深入探究几个关键组件或流程。在本节中，我们将详细研究以下主题：
 
 *   指标采集
@@ -194,17 +188,17 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 ### 指标采集
 对于计数器或 CPU 使用率之类的指标采集，偶尔丢失数据并不是什么大问题。客户端采用“发后即忘（fire and forget）”的方式是可以接受的。现在让我们看一下指标采集流程。系统的这一部分位于虚线框内（图 7）。
 
-![Figure5.7.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.7.png)
+![图 7 指标采集流程](../images/v2/chapter05/Figure5.7.png)
 
 图 7 指标采集流程
 
-## 拉取模型 vs 推送模型 (Pull vs push models)
-采集指标数据有两种方式：拉取（pull）或推送（push）。关于哪种方式更好一直存在常见的争论点，且没有标准答案。让我们仔细研究一下。
+#### 拉取模型 vs 推送模型 (Pull vs push models)
+采集指标数据有两种方式：拉取（pull）或推送（push）。哪种方式更好是一个常见的争论话题，且没有明确的答案。让我们仔细研究一下。
 
-### 拉取模型 (Pull model)
+##### 拉取模型 (Pull model)
 图 8 显示了通过 HTTP 进行拉取模型的数据采集。我们有专门的指标收集器，定期从运行中的应用程序中拉取指标值。
 
-![Figure5.8.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.8.png)
+![图 8 拉取模型](../images/v2/chapter05/Figure5.8.png)
 
 图 8 拉取模型
 
@@ -212,19 +206,19 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 
 服务发现包含有关何时以及何处采集指标的配置规则，如图 9 所示。
 
-![Figure5.9.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.9.png)
+![图 9 服务发现](../images/v2/chapter05/Figure5.9.png)
 
 图 9 服务发现
 
 图 10 详细解释了拉取模型。
 
-![Figure5.10.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.10.png)
+![图 10 拉取模型细节](../images/v2/chapter05/Figure5.10.png)
 
 图 10 拉取模型细节
 
-指标收集器从服务发现中获取服务端点的配置元数据。元数据包括拉取间隔、IP 地址、超时和重试参数等。  
-指标收集器通过预定义的 HTTP 端点（例如 `/metrics`）拉取指标数据。为了暴露该端点，通常需要在服务中添加一个客户端库。在图 10 中，该服务是 Web 服务器。  
-（可选）指标收集器可以在服务发现中注册变更事件通知，以便在服务端点发生变化时接收更新。或者，指标收集器可以定期轮询端点变更。
+1. 指标收集器从服务发现中获取服务端点的配置元数据。元数据包括拉取间隔、IP 地址、超时和重试参数等。
+2. 指标收集器通过预定义的 HTTP 端点（例如 `/metrics`）拉取指标数据。为了暴露该端点，通常需要在服务中添加一个客户端库。在图 10 中，该服务是 Web 服务器。
+3. （可选）指标收集器可以在服务发现中注册变更事件通知，以便在服务端点发生变化时接收更新。或者，指标收集器可以定期轮询端点变更。
 
 在我们的规模下，单个指标收集器将无法处理成千上万台服务器。我们必须使用一个指标收集器池来处理需求。当存在多个收集器时，一个常见的问题是多个实例可能会尝试从同一个资源拉取数据并产生重复数据。实例之间必须存在某种协调方案（coordination scheme）来避免这种情况。
 
@@ -232,14 +226,14 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 
 如图 11 所示，有四个收集器和六台指标源服务器。每个收集器负责从一组不同的服务器收集指标。收集器 2 负责从服务器 1 和服务器 5 收集指标。
 
-![Figure5.11.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.11.png)
+![图 11 一致性哈希](../images/v2/chapter05/Figure5.11.png)
 
 图 11 一致性哈希
 
-### 推送模型 (Push model)
+##### 推送模型 (Push model)
 如图 12 所示，在推送模型中，各种指标源（如 Web 服务器、数据库服务器等）直接将指标发送给指标收集器。
 
-![Figure5.12.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.12.png)
+![图 12 推送模型](../images/v2/chapter05/Figure5.12.png)
 
 图 12 推送模型
 
@@ -249,11 +243,11 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 
 为了防止指标收集器在推送模型中滞后，指标收集器应该处于一个前面挂有负载均衡器的自动扩缩容集群中（图 13）。该集群应根据指标收集器服务器的 CPU 负载进行横向扩缩容。
 
-![Figure5.13.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.13.png)
+![图 13 负载均衡器](../images/v2/chapter05/Figure5.13.png)
 
 图 13 负载均衡器
 
-### 拉取还是推送？ (Pull or push?)
+##### 拉取还是推送？ (Pull or push?)
 那么，哪一个对我们来说是更好的选择呢？就像生活中的许多事情一样，没有明确的答案。双方都有广泛采用的实际用例。
 
 *   拉取架构的示例包括 Prometheus。
@@ -267,16 +261,16 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 | **健康检查** | 如果应用服务器对拉取没有响应，你可以快速确定该应用服务器是否已宕机。**拉取模式胜出。** | 如果指标收集器没有收到指标，问题可能是由网络问题引起的。 |
 | **短寿命任务** | | 一些批处理作业（batch jobs）可能是短寿命的，持续时间不足以被拉取。**推送模式胜出。** 这可以通过为拉取模型引入推送网关（push gateways）来解决 [24]。 |
 | **防火墙或复杂的网络设置** | 拉取指标的服务器需要所有指标端点都是可达的。这在多数据中心设置中可能会有问题。它可能需要更复杂的网络基础设施。 | 如果指标收集器配置了负载均衡器和自动扩缩容组，则可以从任何地方接收数据。**推送模式胜出。** |
-| **性能** | 拉取方法通常使用 TCP。 | 推送方法通常使用 UDP。这意味着推送方法提供了更低延迟的指标传输。这里对应的观点是，建立 TCP 连接的开销与发送指标负载相比是很小的。 |
+| **性能** | 拉取方法通常使用 TCP。 | 推送方法通常使用 UDP。这意味着推送方法提供了更低延迟的指标传输。反驳的观点是，建立 TCP 连接的开销与发送指标负载相比是很小的。 |
 | **数据真实性** | 要从中收集指标的应用服务器是在配置文件中预先定义的。从这些服务器收集的指标保证是真实的。 | 任何类型的客户端都可以将指标推送到指标收集器。这可以通过将接受指标的服务器列入白名单，或通过要求身份验证来解决。 |
 
 表 3 拉取 vs 推送
 
 如上所述，拉取还是推送是一个常规的辩论话题，没有明确的答案。一个大型组织可能需要同时支持两者，特别是考虑到如今无服务器（serverless）[25] 的流行。在某些情况下，可能根本无法安装用于推送数据的代理。
 
-## 扩展指标传输流水线 (Scale the metrics transmission pipeline)
+### 扩展指标传输流水线 (Scale the metrics transmission pipeline)
 
-![Figure5.14.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.14.png)
+![图 14 指标传输流水线](../images/v2/chapter05/Figure5.14.png)
 
 图 14 指标传输流水线
 
@@ -284,31 +278,33 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 
 然而，如果时间序列数据库不可用，则存在数据丢失的风险。为了缓解这个问题，我们引入了一个队列组件，如图 15 所示。
 
-![Figure5.15.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.15.png)
+![图 15 添加队列](../images/v2/chapter05/Figure5.15.png)
 
 图 15 添加队列
 
 在此设计中，指标收集器将指标数据发送到像 Kafka 这样的队列系统。然后，消费者或流处理服务（如 Apache Storm、Flink 和 Spark）处理数据并将其推送到时间序列数据库。这种方法有几个优点：
+
 *   Kafka 被用作高度可靠且可扩展的分布式消息平台。
 *   它将数据采集服务和数据处理服务解耦。
 *   通过将数据保留在 Kafka 中，可以在数据库不可用时轻松防止数据丢失。
 
-### 通过 Kafka 进行扩展 (Scale through Kafka)
+#### 通过 Kafka 进行扩展 (Scale through Kafka)
 我们可以利用 Kafka 内置的分区机制（partition mechanism）通过几种方式来扩展我们的系统。
+
 *   根据吞吐量需求配置分区数量。
 *   根据指标名称对指标数据进行分区，以便消费者可以按指标名称聚合数据。
 
-![Figure5.16.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.16.png)
+![图 16 Kafka 分区](../images/v2/chapter05/Figure5.16.png)
 
 图 16 Kafka 分区
 
 *   利用标签/标记（tags/labels）对指标数据进行进一步分区。
 *   对指标进行分类并确定优先级，以便优先处理重要的指标。
 
-### Kafka 的替代方案 (Alternative to Kafka)
+#### Kafka 的替代方案 (Alternative to Kafka)
 维护一个生产规模的 Kafka 系统绝非易事。你可能会收到面试官关于此点的质疑。目前已有大规模的监控摄取系统在不使用中间队列的情况下运行。Facebook 的 Gorilla [26] 内存时间序列数据库就是一个典型的例子；它被设计为在发生局部网络故障时仍能保持写入的高可用性。可以认为，这样的设计与拥有像 Kafka 这样的中间队列一样可靠。
 
-### 聚合可以在哪里发生 (Where aggregations can happen)
+#### 聚合可以在哪里发生 (Where aggregations can happen)
 指标可以在不同的地方进行聚合：在采集代理（客户端）、摄取流水线（写入存储之前）以及查询端（写入存储之后）。让我们仔细研究一下它们。
 
 **采集代理（Collection agent）**。安装在客户端的采集代理仅支持简单的聚合逻辑。例如，在将计数器发送到指标收集器之前，每分钟对其进行一次聚合。
@@ -317,20 +313,20 @@ OpenTSDB 是一个分布式时间序列数据库，但由于它基于 Hadoop 和
 
 **查询端（Query side）**。原始数据可以在查询时在给定的时间段内进行聚合。使用这种方法不会丢失数据，但查询速度可能会较慢，因为查询结果是在查询时计算的，并且需要针对整个数据集运行。
 
-## 查询服务 (Query service)
+### 查询服务 (Query service)
 查询服务由一个查询服务器集群组成，它们访问时间序列数据库并处理来自可视化系统或告警系统的请求。拥有专门的一组查询服务器可以将时间序列数据库与客户端（可视化和告警系统）解耦。这使我们能够根据需要随时灵活地更改时间序列数据库或可视化及告警系统。
 
-### 缓存层 (Cache layer)
+#### 缓存层 (Cache layer)
 为了减轻时间序列数据库的负载并使查询服务更具性能，添加了缓存服务器来存储查询结果，如图 17 所示。
 
-![Figure5.17.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.17.png)
+![图 17 缓存层](../images/v2/chapter05/Figure5.17.png)
 
 图 17 缓存层
 
-### 不使用查询服务的理由 (The case against query service)
+#### 不使用查询服务的理由 (The case against query service)
 实际上并没有迫切的需求来引入我们自己的抽象（查询服务），因为大多数工业级规模的可视化和告警系统都有强大的插件来与市场上知名的时间序列数据库对接。而且如果选择了合适的时间序列数据库，通常也不需要额外添加我们自己的缓存。
 
-### 时间序列数据库查询语言 (Time-series database query language)
+#### 时间序列数据库查询语言 (Time-series database query language)
 大多数流行的指标监控系统（如 Prometheus 和 InfluxDB）不使用 SQL，而是拥有自己的查询语言。一个主要原因是 SQL 很难用于查询时间序列数据。例如，正如这里 [27] 所提到的，在 SQL 中计算指数移动平均（exponential moving average）可能如下所示：
 
 ```sql
@@ -352,7 +348,8 @@ from (
     ) t1
 ) t2
 order by time_read;
- ```
+```
+
 而在 Flux（一种针对时间序列分析优化的语言，用于 InfluxDB）中，它看起来像这样。如你所见，它要容易理解得多。
 
 ```flux
@@ -361,27 +358,26 @@ from(db:"telegraf")
 |> filter(fn: (r) => r._measurement == "foo")
 |> exponentialMovingAverage(size:-10s)
 ```
-## 存储层 (Storage layer)
+
+### 存储层 (Storage layer)
 现在让我们深入探讨存储层。
 
-### 仔细选择时间序列数据库 (Choose a time-series database carefully)
+#### 仔细选择时间序列数据库 (Choose a time-series database carefully)
 根据 Facebook 发表的一篇研究论文 [26]，运维数据存储中至少 85% 的查询是针对过去 26 小时内收集的数据。如果我们使用的时间序列数据库能够利用这一特性，将对系统的整体性能产生重大影响。如果你对存储引擎的设计感兴趣，请参考 InfluxDB 存储引擎的设计文档 [28]。
 
-### 空间优化 (Space optimization)
+#### 空间优化 (Space optimization)
 正如在高层需求中所解释的，需要存储的指标数据量是巨大的。这里有几种解决策略。
 
-#### 数据编码和压缩 (Data encoding and compression)
+##### 数据编码和压缩 (Data encoding and compression)
 数据编码和压缩可以显著减小数据的大小。这些功能通常内置在优秀的时间序列数据库中。下面是一个简单的例子。
 
-**双重差分编码 (Double-delta Encoding)**
-
-![Figure5.18.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.18.png)
+![图 18 数据编码](../images/v2/chapter05/Figure5.18.png)
 
 图 18 数据编码
 
 如上图所示，1610087371 和 1610087381 仅相差 10 秒，这仅需 4 位（bits）即可表示，而无需使用 32 位的完整时间戳。因此，与其存储绝对值，不如存储数值的差值（delta）以及一个基准值，例如：*1610087371, 10, 10, 9, 11*。
 
-#### 降采样 (Downsampling)
+##### 降采样 (Downsampling)
 降采样是将高分辨率数据转换为低分辨率数据以减少整体磁盘占用的过程。由于我们的数据保留期为 1 年，我们可以对旧数据进行降采样。例如，我们可以让工程师和数据科学家为不同的指标定义规则。下面是一个例子：
 
 *   保留期：7 天，不采样
@@ -410,19 +406,20 @@ from(db:"telegraf")
 
 表 5 30 秒分辨率数据
 
-### 冷存储 (Cold storage)
+##### 冷存储 (Cold storage)
 冷存储是对不常用且处于非活跃状态的数据进行的存储。冷存储的财务成本要低得多。
 
 简而言之，我们可能应该使用第三方可视化和告警系统，而不是自己构建。
 
-## 告警系统 (Alert system)
+### 告警系统 (Alert system)
 出于面试的目的，让我们来看看图 19 所示的告警系统。
 
-![Figure5.19.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.19.png)
+![图 19 告警系统](../images/v2/chapter05/Figure5.19.png)
 
 图 19 告警系统
 
 告警流程如下：
+
 1. 将配置文件加载到缓存服务器。规则以磁盘上的配置文件形式定义。YAML [29] 是定义规则的常用格式。下面是一个告警规则的示例：
 
 ```yaml
@@ -441,9 +438,9 @@ from(db:"telegraf")
 3. 基于配置规则，告警管理器以预定义的时间间隔调用查询服务。如果数值违反了阈值，则创建一个告警事件。告警管理器负责以下工作：
 
 *   对告警进行过滤、合并和去重。
-*   示例：合并在一个实例 (instance1) 内触发的告警。
+    *   示例：合并在一个实例 (instance1) 内触发的告警。
 
-![Figure5.20.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.20.png)
+![图 20 合并告警](../images/v2/chapter05/Figure5.20.png)
 
 图 20 合并告警
 
@@ -455,13 +452,13 @@ from(db:"telegraf")
 6. 告警消费者从 Kafka 拉取告警事件。
 7. 告警消费者处理来自 Kafka 的告警事件，并向不同的渠道发送通知，如电子邮件、短信、PagerDuty 或 HTTP 端点。
 
-### 告警系统 - 自建还是购买 (Alert system - build vs buy)
+#### 告警系统 - 自建还是购买 (Alert system - build vs buy)
 市面上有很多现成的工业级告警系统，而且大多数都提供了与流行时间序列数据库的紧密集成。这些告警系统中的许多都能与现有的通知渠道（如电子邮件和 PagerDuty）很好地集成。在现实世界中，很难找到充分的理由来自己构建告警系统。在面试场景中，尤其是对于高级职位，要准备好为你的决定辩解。
 
-## 可视化系统 (Visualization system)
-可视化构建在数据层之上。指标可以显示在不同时间跨度的指标仪表板上，告警也可以显示在告警仪表板上。图 21 显示了一个仪表板，它显示了一些指标，如当前服务器请求数、内存/CPU 利用率、页面加载时间、流量和登录信息 [30]。
+### 可视化系统 (Visualization system)
+可视化构建在数据层之上。指标可以按不同的时间尺度显示在指标仪表板上，告警也可以显示在告警仪表板上。图 21 显示了一个仪表板，它显示了一些指标，如当前服务器请求数、内存/CPU 利用率、页面加载时间、流量和登录信息 [30]。
 
-![Figure5.21.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.21.png)
+![图 21 Grafana 界面](../images/v2/chapter05/Figure5.21.png)
 
 图 21 Grafana 界面
 
@@ -479,7 +476,7 @@ from(db:"telegraf")
 
 我们经过了几次迭代来完善设计，最终设计如图 22 所示：
 
-![Figure5.22.png](..%2Fimages%2Fv2%2Fchapter05%2FFigure5.22.png)
+![图 22 最终设计](../images/v2/chapter05/Figure5.22.png)
 
 图 22 最终设计
 
@@ -506,7 +503,7 @@ from(db:"telegraf")
 [17] 使用 ZooKeeper 进行服务发现：https://cloud.spring.io/spring-cloud-zookeeper/1.2.x/multi/multi_spring-cloud-zookeeper-discovery.html  
 [18] Amazon CloudWatch: https://aws.amazon.com/cloudwatch/  
 [19] Graphite: https://graphiteapp.org/  
-[20] 推送 vs 拉取：http://bit.ly/3aIEPxE  
+[20] 推送 vs 拉取：http://bit.ly/3aJEPxE  
 [21] 拉取模式无法扩展吗 —— 或者它真的可以？：https://prometheus.io/blog/2016/07/23/pull-does-not-scale-or-does-it/  
 [22] 监控架构：https://developer.lightbend.com/guides/monitoring-at-scale/monitoring-architecture/architecture.html  
 [23] 监控系统中的推送 vs 拉取：https://giedrius.blog/2019/05/11/push-vs-pull-in-monitoring-systems/  
