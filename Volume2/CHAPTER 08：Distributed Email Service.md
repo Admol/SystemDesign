@@ -2,7 +2,7 @@
 
 在本章中，我们将设计一个大规模的邮件服务，例如 Gmail、Outlook 或 Yahoo Mail。互联网的发展带来了邮件数量的爆炸式增长。2020 年，Gmail 在全球拥有超过 18 亿活跃用户，Outlook 拥有超过 4 亿用户 [1] [2]。
 
-![Figure8.1 Popular email providers](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.1.png)
+![图 1 流行的邮件服务提供商](../images/v2/chapter08/Figure8.1.png)
 
 图 1 流行的邮件服务提供商
 
@@ -85,7 +85,7 @@
 
 DNS 服务器用于查找收件人域名的邮件交换记录（MX 记录）。如果你在命令行中对 gmail.com 执行 DNS 查询，可能会得到如图 2 所示的 MX 记录。
 
-![Figure8.2 MX records](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.2.png)
+![图 2 MX 记录](../images/v2/chapter08/Figure8.2.png)
 
 图 2 MX 记录
 
@@ -103,7 +103,7 @@ DNS 服务器用于查找收件人域名的邮件交换记录（MX 记录）。�
 
 图 3 描述了在使用传统邮件服务器的情况下，Alice 给 Bob 发送一封邮件时发生了什么。
 
-![Figure8.3 Traditional mail servers](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.3.png)
+![图 3 传统邮件服务器](../images/v2/chapter08/Figure8.3.png)
 
 图 3 传统邮件服务器
 
@@ -118,7 +118,7 @@ DNS 服务器用于查找收件人域名的邮件交换记录（MX 记录）。�
 
 Gmail、Outlook 和 Yahoo 等大规模邮件系统大多使用高度定制的数据库。过去，邮件存储在本地文件目录中，每封邮件存放在一个具有唯一名称的独立文件里。每个用户都有一个用户目录，用于存放配置数据和邮箱。Maildir 曾是在邮件服务器上存储邮件消息的一种流行方式（图 4）。
 
-![Figure8.4 Maildir](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.4.png)
+![图 4 Maildir](../images/v2/chapter08/Figure8.4.png)
 
 图 4 Maildir
 
@@ -128,7 +128,7 @@ Gmail、Outlook 和 Yahoo 等大规模邮件系统大多使用高度定制的数
 
 ### 分布式邮件服务器
 
-分布式邮件服务器旨在支持现代的使用场景，并解决规模和弹性（resiliency）方面的问题。本节涵盖邮件 API、分布式邮件服务器架构、邮件发送流程和邮件接收流程。
+分布式邮件服务器旨在支持现代的使用场景，并解决规模和韧性（resiliency）方面的问题。本节涵盖邮件 API、分布式邮件服务器架构、邮件发送流程和邮件接收流程。
 
 #### 邮件 API
 
@@ -190,7 +190,7 @@ Gmail、Outlook 和 Yahoo 等大规模邮件系统大多使用高度定制的数
 
 搭建一台处理少量用户的邮件服务器很容易，但要扩展到一台服务器之外就很困难了。这主要是因为传统邮件服务器在设计上只能在单台服务器上工作。跨服务器同步数据可能很困难，而要打造一个不会被标记为垃圾邮件的大规模邮件服务更是极具挑战。在本节中，我们将探讨如何利用云技术更轻松地构建分布式邮件服务器。高层设计如图 5 所示。
 
-![Figure8.5 High-level design](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.5.png)
+![图 5 高层设计](../images/v2/chapter08/Figure8.5.png)
 
 图 5 高层设计
 
@@ -224,7 +224,7 @@ Gmail、Outlook 和 Yahoo 等大规模邮件系统大多使用高度定制的数
 
 邮件发送流程如图 6 所示。
 
-![Figure8.6 Email sending flow](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.6.png)
+![图 6 邮件发送流程](../images/v2/chapter08/Figure8.6.png)
 
 图 6 邮件发送流程
 
@@ -251,7 +251,7 @@ Gmail、Outlook 和 Yahoo 等大规模邮件系统大多使用高度定制的数
 
 下图展示了邮件接收流程。
 
-![Figure8.7 Email receiving flow](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.7.png)
+![图 7 邮件接收流程](../images/v2/chapter08/Figure8.7.png)
 
 图 7 邮件接收流程
 
@@ -295,7 +295,7 @@ Gmail、Outlook 和 Yahoo 等大规模邮件系统大多使用高度定制的数
 *   分布式对象存储。另一个可能的方案是把原始邮件存储在 Amazon S3 这样的云存储中。它作为备份存储是不错的选择，但很难高效地支持把邮件标记为已读、基于关键词搜索邮件、邮件会话线程等功能。
 *   NoSQL 数据库。Gmail 使用的是 Google Bigtable，所以这肯定是一个可行的方案。然而，Bigtable 并没有开源，邮件搜索是如何实现的也仍是个谜。Cassandra 可能也是个不错的选择，但我们还没有看到哪家大型邮件服务提供商使用它。
 
-基于以上分析，似乎很少有现成的方案能完美满足我们的需求。大型邮件服务提供商往往拥有自己高度定制的数据库。如果你要构建一个全新的邮件服务器，可以考虑定制一个 KV 存储。不过在面试场景下，我们没有时间去设计一个新的分布式数据库，但有必要说明这个数据库应当具备以下特点：
+基于以上分析，似乎很少有现成的方案能完美满足我们的需求。大型邮件服务提供商往往拥有自己高度定制的数据库。如果你要构建一个全新的邮件服务器，可以考虑定制一个 KV 存储。在面试场景下，我们没有时间去设计一个新的分布式数据库，但有必要说明这个数据库应当具备以下特点：
 
 *   单个列的大小可以达到个位数 MB。
 *   强数据一致性。
@@ -326,7 +326,7 @@ Gmail、Outlook 和 Yahoo 等大规模邮件系统大多使用高度定制的数
 
 如表 1 所示，`user_id` 是分区键，所以同一个用户拥有的文件夹位于同一个分区中。
 
-![Table8.1 Folders by user](..%2Fimages%2Fv2%2Fchapter08%2FTable8.1.png)
+![表 1 按用户划分的文件夹](../images/v2/chapter08/Table8.1.png)
 
 表 1 按用户划分的文件夹
 
@@ -334,7 +334,7 @@ Gmail、Outlook 和 Yahoo 等大规模邮件系统大多使用高度定制的数
 
 用户加载收件箱时，邮件通常按时间戳排序，最新的显示在最上面。为了把同一个文件夹的所有邮件存储在一个分区中，这里使用了复合分区键 `<user_id, folder_id>`。另一个值得注意的列是 `email_id`，它的数据类型是 `TIMEUUID` [17]，是用于按时间顺序对邮件排序的聚簇键。
 
-![Table8.2 Emails by folder](..%2Fimages%2Fv2%2Fchapter08%2FTable8.2.png)
+![表 2 按文件夹划分的邮件](../images/v2/chapter08/Table8.2.png)
 
 表 2 按文件夹划分的邮件
 
@@ -348,7 +348,7 @@ SELECT * FROM emails_by_user WHERE email_id = 123;
 
 一封邮件可以有多个附件，可以通过 `email_id` 和 `filename` 两个字段的组合来获取这些附件。
 
-![Table8.3 Emails by user](..%2Fimages%2Fv2%2Fchapter08%2FTable8.3.png)
+![表 3 按用户划分的邮件](../images/v2/chapter08/Table8.3.png)
 
 表 3 按用户划分的邮件
 
@@ -383,7 +383,7 @@ WHERE user_id = <user_id> and folder_id = <folder_id>
 ORDER BY email_id;
 ```
 
-![Table8.4 Read and unread emails](..%2Fimages%2Fv2%2Fchapter08%2FTable8.4.png)
+![表 4 已读和未读邮件](../images/v2/chapter08/Table8.4.png)
 
 表 4 已读和未读邮件
 
@@ -439,7 +439,7 @@ ORDER BY email_id;
 
 图 8 展示了收集和处理退信/投诉的过程。我们为软退信、硬退信和投诉使用各自独立的队列，以便分别管理。
 
-![Figure8.8 Handle feedback loop](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.8.png)
+![图 8 处理反馈回路](../images/v2/chapter08/Figure8.8.png)
 
 图 8 处理反馈回路
 
@@ -447,7 +447,7 @@ ORDER BY email_id;
 
 图 9 展示了一封 Gmail 邮件的邮件头示例。可以看到，发件人 `@info6.citi.com` 通过了 SPF、DKIM 和 DMARC 的认证。
 
-![Figure8.9 An example of a Gmail header](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.9.png)
+![图 9 Gmail 邮件头示例](../images/v2/chapter08/Figure8.9.png)
 
 图 9 Gmail 邮件头示例
 
@@ -470,7 +470,7 @@ ORDER BY email_id;
 
 使用 Elasticsearch 的邮件搜索高层设计如图 10 所示。由于查询大多是在用户自己的邮箱上执行的，我们可以用 `user_id` 作为分区键，把底层的文档归到同一个节点上。
 
-![Figure8.10 Elasticsearch](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.10.png)
+![图 10 Elasticsearch](../images/v2/chapter08/Figure8.10.png)
 
 图 10 Elasticsearch
 
@@ -480,7 +480,7 @@ ORDER BY email_id;
 
 **方案 2：自研搜索方案**
 
-大规模的邮件服务提供商通常会开发自己的定制搜索引擎，以满足其特定的需求。设计一个邮件搜索引擎是一项非常复杂的任务，超出了本章的范围。这里我们只简要谈谈磁盘 I/O 瓶颈，这是自研搜索引擎要面对的首要挑战。
+大规模的邮件服务提供商通常会开发自己的定制搜索引擎，以满足其特定的需求。设计一个邮件搜索引擎是一项非常复杂的任务，超出了本章的范围。这里我们只简要谈谈磁盘 I/O 瓶颈，这是自研搜索引擎要面对的主要挑战之一。
 
 正如前面的估算所示，每天新增的元数据和附件的大小是 PB 级的。同时，一个邮箱账户很容易就有超过 50 万封邮件。索引服务器的主要瓶颈通常是磁盘 I/O。
 
@@ -488,7 +488,7 @@ ORDER BY email_id;
 
 如果你有兴趣了解更多关于邮件搜索的内容，强烈建议看一看 Microsoft Exchange 服务器中的搜索是如何工作的 [27]。
 
-![Figure8.11 LSM tree](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.11.png)
+![图 11 LSM 树](../images/v2/chapter08/Figure8.11.png)
 
 图 11 LSM 树
 
@@ -512,7 +512,7 @@ ORDER BY email_id;
 
 为了获得更好的可用性，数据会在多个数据中心之间复制。用户与网络拓扑中物理上离自己更近的邮件服务器通信。发生网络分区时，用户可以从其他数据中心访问邮件（图 12）。
 
-![Figure8.12 Multi-data center setup](..%2Fimages%2Fv2%2Fchapter08%2FFigure8.12.png)
+![图 12 多数据中心部署](../images/v2/chapter08/Figure8.12.png)
 
 图 12 多数据中心部署
 

@@ -9,7 +9,7 @@
 *   2014 年和 2015 年引入了生命周期策略、事件通知和跨区域复制的支持。
 *   Amazon 称，截至 2021 年，S3 中存储了超过 100 万亿个对象。
 
-在深入对象存储之前，让我们先回顾一下通用的存储系统，并定义一些术语。
+在深入对象存储之前，让我们先总体回顾一下存储系统，并定义一些术语。
 
 ## 存储系统基础 (Storage System 101)
 
@@ -33,11 +33,11 @@
 
 ### 对象存储
 
-对象存储是新事物。它做了一个非常明确的取舍：牺牲性能，换取高持久性、海量规模和低成本。它面向相对“冷”的数据，主要用于归档和备份。对象存储把所有数据以对象的形式存储在扁平结构中，没有层级目录结构。数据访问通常通过 RESTful API 提供。与其他存储类型相比，它相对较慢。大多数公有云服务提供商都有对象存储产品，例如 AWS S3、Google 对象存储和 Azure blob 存储。
+对象存储是新事物。它做了一个非常刻意的取舍：牺牲性能，换取高持久性、海量规模和低成本。它面向相对“冷”的数据，主要用于归档和备份。对象存储把所有数据以对象的形式存储在扁平结构中，没有层级目录结构。数据访问通常通过 RESTful API 提供。与其他存储类型相比，它相对较慢。大多数公有云服务提供商都有对象存储产品，例如 AWS S3、Google Cloud Storage 和 Azure blob 存储。
 
 ### 对比
 
-![Figure9.1 Three different storage options](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.1.png)
+![图 1 三种不同的存储方案](../images/v2/chapter09/Figure9.1.png)
 
 图 1 三种不同的存储方案
 
@@ -55,7 +55,7 @@
 
 表 1 存储方案
 
-### 术语
+## 术语 (Terminology)
 
 要设计类 S3 的对象存储，我们需要先理解对象存储的一些核心概念。本节概述对象存储中用到的术语。
 
@@ -144,17 +144,17 @@ Content-Length: 4567
 
 **同时支持小对象和大对象**。对象的大小各不相同，两者我们都需要支持。
 
-对象存储的设计哲学与 UNIX 文件系统非常相似。在 UNIX 中，当我们在本地文件系统中保存一个文件时，文件名和文件数据并不保存在一起。文件名存储在一种叫作“inode” [10] 的数据结构中，而文件数据存储在磁盘的其他位置。inode 包含一个文件块指针的列表，这些指针指向文件数据在磁盘上的位置。当我们访问一个本地文件时，首先获取 inode 中的元数据，然后顺着文件块指针找到实际的磁盘位置，读取文件数据。
+对象存储的设计哲学与 UNIX 文件系统非常相似。在 UNIX 中，当我们在本地文件系统中保存一个文件时，文件名和文件数据并不保存在一起。文件名存储在一种叫作“inode”[10] 的数据结构中，而文件数据存储在磁盘的其他位置。inode 包含一个文件块指针的列表，这些指针指向文件数据在磁盘上的位置。当我们访问一个本地文件时，首先获取 inode 中的元数据，然后顺着文件块指针找到实际的磁盘位置，读取文件数据。
 
 对象存储的工作方式与之类似。inode 变成了元数据存储，存放所有的对象元数据。硬盘变成了数据存储，存放对象数据。在 UNIX 文件系统中，inode 使用文件块指针来记录数据在硬盘上的位置。在对象存储中，元数据存储使用对象的 ID，通过网络请求在数据存储中找到对应的对象数据。图 2 展示了 UNIX 文件系统和对象存储。
 
-![Figure9.2 Unix file system and object store](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.2.png)
+![图 2 UNIX 文件系统和对象存储](../images/v2/chapter09/Figure9.2.png)
 
 图 2 UNIX 文件系统和对象存储
 
 把元数据和对象数据分开可以简化设计。数据存储中是不可变的数据，而元数据存储中是可变的数据。这种分离让我们可以独立地实现和优化这两个组件。图 3 展示了存储桶和对象的样子。
 
-![Figure9.3 Bucket & object](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.3.png)
+![图 3 存储桶和对象](../images/v2/chapter09/Figure9.3.png)
 
 图 3 存储桶和对象
 
@@ -162,7 +162,7 @@ Content-Length: 4567
 
 图 4 展示了高层设计。
 
-![Figure9.4 High-level design](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.4.png)
+![图 4 高层设计](../images/v2/chapter09/Figure9.4.png)
 
 图 4 高层设计
 
@@ -170,7 +170,7 @@ Content-Length: 4567
 
 **负载均衡器**。把 RESTful API 请求分发给多台 API 服务器。
 
-**API 服务**。编排对身份和访问管理服务、元数据服务以及存储的远程过程调用。这个服务是无状态的，所以可以水平扩展。
+**API 服务**。编排对身份和访问管理服务、元数据服务以及数据存储的远程过程调用。这个服务是无状态的，所以可以水平扩展。
 
 **身份和访问管理（IAM）**。集中处理认证、授权和访问控制的地方。认证验证你是谁，授权则根据你是谁来校验你可以执行哪些操作。
 
@@ -188,11 +188,11 @@ Content-Length: 4567
 
 ### 上传对象
 
-![Figure9.5 Uploading an object](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.5.png)
+![图 5 上传对象](../images/v2/chapter09/Figure9.5.png)
 
 图 5 上传对象
 
-对象必须位于某个存储桶中。在这个例子中，我们先创建一个名为“bucket-to-share”的存储桶，然后向这个存储桶上传一个名为 `script.txt` 的文件。图 5 用 7 个步骤解释了这个流程。
+对象必须位于某个存储桶中。在这个例子中，我们先创建一个名为 `bucket-to-share` 的存储桶，然后向这个存储桶上传一个名为 `script.txt` 的文件。图 5 用 7 个步骤解释了这个流程。
 
 1.  客户端发送一个 `HTTP PUT` 请求，创建一个名为 `bucket-to-share` 的存储桶。请求被转发到 API 服务。
 2.  API 服务调用 IAM，确保用户已获得授权并拥有 `WRITE` 权限。
@@ -237,7 +237,7 @@ Authorization: authorization string
 
 代码清单 3 下载对象
 
-![Figure9.6 Downloading an object](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.6.png)
+![图 6 下载对象](../images/v2/chapter09/Figure9.6.png)
 
 图 6 下载对象
 
@@ -264,7 +264,7 @@ Authorization: authorization string
 
 让我们仔细看看数据存储的设计。如前所述，API 服务处理来自用户的外部请求，并调用不同的内部服务来完成这些请求。要持久化或读取一个对象，API 服务会调用数据存储。图 7 展示了上传和下载对象时 API 服务与数据存储之间的交互。
 
-![Figure9.7 Upload and download an object](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.7.png)
+![图 7 上传和下载对象](../images/v2/chapter09/Figure9.7.png)
 
 图 7 上传和下载对象
 
@@ -272,7 +272,7 @@ Authorization: authorization string
 
 数据存储有三个主要组件，如图 8 所示。
 
-![Figure9.8 Data store components](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.8.png)
+![图 8 数据存储的组件](../images/v2/chapter09/Figure9.8.png)
 
 图 8 数据存储的组件
 
@@ -288,7 +288,7 @@ Authorization: authorization string
 
 放置服务决定应当选择哪些数据节点（主节点和副本节点）来存储一个对象。它维护一张虚拟集群图（virtual cluster map），提供集群的物理拓扑。虚拟集群图包含每个数据节点的位置信息，放置服务利用这些信息来确保各个副本在物理上是分开的。这种分离是高持久性的关键，详见下文的“持久性”一节。图 9 展示了一个虚拟集群图的例子。
 
-![Figure9.9 Virtual cluster map](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.9.png)
+![图 9 虚拟集群图](../images/v2/chapter09/Figure9.9.png)
 
 图 9 虚拟集群图
 
@@ -313,7 +313,7 @@ Authorization: authorization string
 
 #### 数据持久化流程
 
-![Figure9.10 Data persistence flow](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.10.png)
+![图 10 数据持久化流程](../images/v2/chapter09/Figure9.10.png)
 
 图 10 数据持久化流程
 
@@ -329,7 +329,7 @@ Authorization: authorization string
 
 在第 4 步中，主数据节点先把数据复制到所有从节点，然后才返回响应。这使得所有数据节点之间的数据是强一致的。这种一致性是有延迟代价的，因为我们必须等到最慢的副本完成。图 11 展示了一致性和延迟之间的权衡。
 
-![Figure9.11 Trade-off between consistency and latency](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.11.png)
+![图 11 一致性和延迟之间的权衡](../images/v2/chapter09/Figure9.11.png)
 
 图 11 一致性和延迟之间的权衡
 
@@ -347,7 +347,7 @@ Authorization: authorization string
 
 为了解决这些问题，我们可以把许多小对象合并到一个更大的文件中。它在概念上类似于预写日志（WAL）。当我们保存一个对象时，它被追加到一个已有的读写文件中。当读写文件达到容量阈值（通常设为几 GB）时，这个读写文件会被标记为只读，并创建一个新的读写文件来接收新的对象。文件一旦被标记为只读，就只能服务读请求。图 12 解释了这个过程。
 
-![Figure9.12 Store multiple small objects in one big file](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.12.png)
+![图 12 把多个小对象存储在一个大文件中](../images/v2/chapter09/Figure9.12.png)
 
 图 12 把多个小对象存储在一个大文件中
 
@@ -363,7 +363,7 @@ Authorization: authorization string
 
 支持这个查找的数据库表结构如表 3 所示。
 
-![Table9.3 Object_mapping table](..%2Fimages%2Fv2%2Fchapter09%2FTable9.3.png)
+![表 3 object_mapping 表](../images/v2/chapter09/Table9.3.png)
 
 表 3 object_mapping 表
 
@@ -378,7 +378,7 @@ Authorization: authorization string
 
 对于这个映射的存储，我们考虑了两种方案：RocksDB [16] 这样基于文件的键值存储，或者关系型数据库。RocksDB 基于 SSTable [17]，写入快但读取较慢。关系型数据库通常使用基于 B+ 树 [18] 的存储引擎，读取快但写入较慢。前面提到过，数据访问模式是一次写入、多次读取。由于关系型数据库的读性能更好，它是比 RocksDB 更好的选择。
 
-我们应当如何部署这个关系型数据库呢？在我们的规模下，映射表的数据量非常庞大。部署一个大集群来支持所有的数据节点是可行的，但难以管理。注意，这些映射数据在每个数据节点内部是相互隔离的，没有必要在数据节点之间共享。利用这个特性，我们可以直接在每个数据节点上部署一个简单的关系型数据库。SQLite [19] 在这里是个不错的选择。它是一个基于文件的关系型数据库，口碑很好。
+我们应当如何部署这个关系型数据库呢？在我们的规模下，映射表的数据量非常庞大。部署单个大集群来支持所有的数据节点是可行的，但难以管理。注意，这些映射数据在每个数据节点内部是相互隔离的，没有必要在数据节点之间共享。利用这个特性，我们可以直接在每个数据节点上部署一个简单的关系型数据库。SQLite [19] 在这里是个不错的选择。它是一个基于文件的关系型数据库，口碑很好。
 
 #### 更新后的数据持久化流程
 
@@ -386,10 +386,10 @@ Authorization: authorization string
 
 1.  API 服务发送一个请求，保存一个名为 `object 4` 的新对象。
 2.  数据节点服务把名为 `object 4` 的对象追加到名为 `/data/c` 的读写文件的末尾。
-3.  在 `object_mapping` 表中插入一条“object 4”的新记录。
+3.  在 `object_mapping` 表中插入一条 `object 4` 的新记录。
 4.  数据节点服务把 UUID 返回给 API 服务。
 
-![Figure9.13 Updated data persistence flow](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.13.png)
+![图 13 更新后的数据持久化流程](../images/v2/chapter09/Figure9.13.png)
 
 图 13 更新后的数据持久化流程
 
@@ -397,7 +397,7 @@ Authorization: authorization string
 
 数据可靠性对数据存储系统极其重要。我们怎样才能打造一个提供 6 个 9 持久性的存储系统呢？每一种故障情况都必须仔细考虑，数据也需要妥善地复制。
 
-**硬件故障和故障域**
+##### 硬件故障和故障域
 
 无论使用哪种介质，硬盘故障都是不可避免的。有些存储介质的耐用性可能比其他的更好，但我们不能依赖单块硬盘来实现持久性目标。一种经过验证的提高持久性的方法是把数据复制到多块硬盘上，这样单块磁盘的故障就不会影响数据整体的可用性。在我们的设计中，数据复制三份。
 
@@ -407,15 +407,15 @@ Authorization: authorization string
 
 这里有一个大规模故障域隔离的好例子。通常，数据中心会把互不共享任何东西的基础设施划分到不同的可用区（Availability Zone，AZ）。我们把数据复制到不同的可用区，以尽量减小故障的影响（图 14）。注意，故障域级别的选择并不会直接提高数据的持久性，但在大规模停电、冷却系统故障、自然灾害等极端情况下，它会带来更好的可靠性。
 
-![Figure9.14 Multi-Datacenter replication](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.14.png)
+![图 14 多数据中心复制](../images/v2/chapter09/Figure9.14.png)
 
 图 14 多数据中心复制
 
-#### 纠删码 (Erasure coding)
+##### 纠删码 (Erasure coding)
 
 把数据做成三个完整的副本，大致可以获得 6 个 9 的数据持久性。还有其他办法进一步提高持久性吗？有，纠删码就是其中之一。纠删码 [22] 用不同的方式处理数据持久性。它把数据切分成更小的块（放在不同的服务器上），并创建校验块（parity）作为冗余。发生故障时，我们可以用数据块和校验块来重建数据。让我们看一个具体的例子（4 + 2 纠删码），如图 15 所示。
 
-![Figure9.15 Erasure coding](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.15.png)
+![图 15 纠删码](../images/v2/chapter09/Figure9.15.png)
 
 图 15 纠删码
 
@@ -424,17 +424,17 @@ Authorization: authorization string
 3.  由于节点崩溃，数据 d3 和 d4 丢失了。
 4.  利用 d1、d2、p1 和 p2 的已知值，使用数学公式重建丢失的数据 d3 和 d4。
 
-让我们再看一个例子（如图 16 所示），以便更好地理解纠删码是如何与故障域配合工作的。(8+4) 纠删码配置把原始数据平均切分成 8 个数据块，并计算出 4 个校验块。全部 12 块数据的大小都相同。这 12 块数据分布在 12 个不同的故障域中。纠删码背后的数学原理保证，在最多 4 个节点宕机的情况下，原始数据仍然可以重建。
+让我们再看一个例子（如图 16 所示），以便更好地理解纠删码是如何与故障域配合工作的。（8+4） 纠删码配置把原始数据平均切分成 8 个数据块，并计算出 4 个校验块。全部 12 块数据的大小都相同。这 12 块数据分布在 12 个不同的故障域中。纠删码背后的数学原理保证，在最多 4 个节点宕机的情况下，原始数据仍然可以重建。
 
-![Figure9.16 (8+4) erasure coding](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.16.png)
+![图 16 (8+4) 纠删码](../images/v2/chapter09/Figure9.16.png)
 
 图 16 (8+4) 纠删码
 
-在复制方案中，数据路由只需要从一个健康的节点读取对象的数据；而在纠删码方案中，数据路由必须从至少 8 个健康的节点读取数据。这是一个架构设计上的取舍。我们使用了一个更复杂、访问速度更慢的方案，以换取更高的持久性和更低的存储成本。对于主要成本在于存储的对象存储来说，这个取舍可能是值得的。
+在复制方案中，数据路由服务只需要从一个健康的节点读取对象的数据；而在纠删码方案中，数据路由服务必须从至少 8 个健康的节点读取数据。这是一个架构设计上的取舍。我们使用了一个更复杂、访问速度更慢的方案，以换取更高的持久性和更低的存储成本。对于主要成本在于存储的对象存储来说，这个取舍可能是值得的。
 
 纠删码需要多少额外的空间呢？每两个数据块需要一个校验块，所以存储开销是 50%（图 17）。而在 3 副本复制中，存储开销是 200%（图 17）。
 
-![Figure9.17 Extra space for replication and erasure coding](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.17.png)
+![图 17 复制和纠删码所需的额外空间](../images/v2/chapter09/Figure9.17.png)
 
 图 17 复制和纠删码所需的额外空间
 
@@ -454,7 +454,7 @@ Authorization: authorization string
 
 总之，复制被广泛用于对延迟敏感的应用，而纠删码常用于把存储成本降到最低。纠删码因其成本效益和持久性而颇具吸引力，但它让数据节点的设计复杂了很多。因此，在本设计中，我们主要关注复制。
 
-#### 正确性校验
+##### 正确性校验
 
 纠删码在存储成本相当的情况下提高了数据持久性。现在我们可以接着解决另一个难题：数据损坏。
 
@@ -462,16 +462,16 @@ Authorization: authorization string
 
 这个问题可以通过在进程边界之间验证校验和（checksum）[25] 来解决。校验和是一小块用于检测数据错误的数据。图 18 展示了校验和是如何生成的。
 
-![Figure9.18 Generate checksum](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.18.png)
+![图 18 生成校验和](../images/v2/chapter09/Figure9.18.png)
 
 图 18 生成校验和
 
 如果我们知道原始数据的校验和，就可以计算传输之后的数据的校验和：
 
 *   如果两者不同，说明数据已损坏。
-*   如果两者相同，说明数据有极大的概率没有损坏。这个概率不是 100%，但在实践中，我们可以认为它们是相同的。
+*   如果两者相同，说明数据有极大的概率没有损坏。这个概率不是 100%，但在实践中，我们可以认为两份数据是相同的。
 
-![Figure9.19 Compare checksums](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.19.png)
+![图 19 比较校验和](../images/v2/chapter09/Figure9.19.png)
 
 图 19 比较校验和
 
@@ -479,7 +479,7 @@ Authorization: authorization string
 
 在我们的设计中，我们把校验和追加在每个对象的末尾。在把文件标记为只读之前，我们在末尾加上整个文件的校验和。图 20 展示了这种布局。
 
-![Figure9.20 Add checksum to data node](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.20.png)
+![图 20 在数据节点中加入校验和](../images/v2/chapter09/Figure9.20.png)
 
 图 20 在数据节点中加入校验和
 
@@ -507,7 +507,7 @@ Authorization: authorization string
 
 图 21 展示了表结构设计。我们需要两张数据库表：`bucket` 和 `object`。
 
-![Figure9.21 Database tables](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.21.png)
+![图 21 数据库表](../images/v2/chapter09/Figure9.21.png)
 
 图 21 数据库表
 
@@ -636,7 +636,7 @@ SELECT * FROM object WHERE bucket_id = "123" AND object_name LIKE `a/b/%` ORDER 
 
 图 22 解释了如何上传一个带版本的对象。要做到这一点，我们首先需要在存储桶上启用版本控制。
 
-![Figure9.22 Object versioning](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.22.png)
+![图 22 对象版本控制](../images/v2/chapter09/Figure9.22.png)
 
 图 22 对象版本控制
 
@@ -646,7 +646,7 @@ SELECT * FROM object WHERE bucket_id = "123" AND object_name LIKE `a/b/%` ORDER 
 4.  API 服务调用元数据存储，存储这个对象的元数据信息。
 5.  为了支持版本控制，元数据存储的 `object` 表有一个名为 `object_version` 的列，只有启用了版本控制时才会用到。这里不会覆盖已有的记录，而是插入一条新记录，它的 `bucket_id` 和 `object_name` 与旧记录相同，但有新的 `object_id` 和 `object_version`。`object_id` 是第 3 步返回的新对象的 UUID。`object_version` 是插入新行时生成的 `TIMEUUID` [29]。无论我们为元数据存储选择哪种数据库，查找一个对象的当前版本都应当是高效的。在所有具有相同 `object_name` 的记录中，当前版本的 `TIMEUUID` 最大。图 23 展示了我们如何存储带版本的元数据。
 
-![Figure9.23 Versioned metadata](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.23.png)
+![图 23 带版本的元数据](../images/v2/chapter09/Figure9.23.png)
 
 图 23 带版本的元数据
 
@@ -654,7 +654,7 @@ SELECT * FROM object WHERE bucket_id = "123" AND object_name LIKE `a/b/%` ORDER 
 
 当我们删除一个对象时，所有的版本都保留在存储桶中，我们只是插入一个删除标记（delete marker），如图 24 所示。
 
-![Figure9.24 Delete object by inserting a delete marker](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.24.png)
+![图 24 通过插入删除标记来删除对象](../images/v2/chapter09/Figure9.24.png)
 
 图 24 通过插入删除标记来删除对象
 
@@ -666,7 +666,7 @@ SELECT * FROM object WHERE bucket_id = "123" AND object_name LIKE `a/b/%` ORDER 
 
 图 25 展示了分片上传是如何工作的：
 
-![Figure9.25 Multipart upload](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.25.png)
+![图 25 分片上传](../images/v2/chapter09/Figure9.25.png)
 
 图 25 分片上传
 
@@ -696,7 +696,7 @@ SELECT * FROM object WHERE bucket_id = "123" AND object_name LIKE `a/b/%` ORDER 
 1.  垃圾回收器把对象从 `/data/b` 复制到一个名为 `/data/d` 的新文件中。注意，垃圾回收器跳过了“Object 2”和“Object 5”，因为它们的删除标志都被设为了 true。
 2.  所有对象复制完成后，垃圾回收器更新 `object_mapping` 表。例如，“Object 3”的 `obj_id` 和 `object_size` 字段保持不变，但 `file_name` 和 `start_offset` 被更新，以反映它的新位置。为了保证数据一致性，最好把对 `file_name` 和 `start_offset` 的更新操作放在一个数据库事务中。
 
-![Figure9.26 Compaction](..%2Fimages%2Fv2%2Fchapter09%2FFigure9.26.png)
+![图 26 压实](../images/v2/chapter09/Figure9.26.png)
 
 图 26 压实
 
